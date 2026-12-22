@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동현 | 포트폴리오</title>
+<style>
+
+:root{color-scheme:light dark;--bg:#faf9f6;--soft:#f1efe9;--text:#222220;--sub:#605e57;--line:#d9d6cc;--point:#2e6b4f;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--soft:#1e1e1b;--text:#ecebe6;--sub:#aaa79e;--line:#34332e;--point:#8cc7a8;--on:#161614}}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.7;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+section{padding:88px 24px;scroll-margin-top:60px}
+.inner{max-width:960px;margin:0 auto}
+h2{font-size:22px;margin-bottom:24px;padding-bottom:10px;border-bottom:2px solid var(--text)}
+.alt{background:var(--soft)}
+section{padding-top:64px;padding-bottom:64px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+nav{max-width:960px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav ul{display:flex;gap:18px;list-style:none;color:var(--sub);font-size:15px;flex-wrap:wrap}
+nav a:hover{color:var(--point)}
+</style>
+<header>
+  <nav>
+    <a href="#hero"><strong>동현.dev</strong></a>
+    <ul>
+      <li><a href="#about">About me</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+#hero{padding-top:100px;padding-bottom:90px}
+#hero p.tag{color:var(--point);font-weight:700}
+#hero h1{font-size:clamp(30px,5vw,44px);line-height:1.4;margin:8px 0 16px}
+#hero p.desc{color:var(--sub);font-size:18px;margin-bottom:32px}
+.btn{display:inline-block;padding:12px 24px;border-radius:4px;border:1px solid var(--point);font-weight:700;margin-right:8px;margin-bottom:8px;cursor:pointer;font-size:15px}
+.btn.fill{background:var(--point);color:var(--on)}
+</style>
+<section id="hero">
+  <div class="inner">
+    <p class="tag">신입 풀스택 개발자</p>
+    <h1>안녕하세요, 동현입니다.<br>웹을 만드는 법을 배우고 있어요.</h1>
+    <p class="desc">화면과 서버, 데이터베이스를 직접 연결해 보면서 공부합니다.</p>
+    <a class="btn fill" href="#portfolio">프로젝트 보기</a>
+    <a class="btn" href="#contact">연락하기</a>
+  </div>
+</section>
+
+<style>
+#about p{max-width:680px;margin-bottom:14px;color:var(--sub)}
+</style>
+<section id="about" class="alt">
+  <div class="inner">
+    <h2>About me</h2>
+    <p>영상미디어를 전공했고, 컨설팅 영업 일을 했습니다. 코딩은 처음부터 새로 배웠어요.</p>
+    <p>영업할 때는 상대가 진짜 필요한 게 뭔지 듣는 일이 중요했습니다. 개발할 때도 같은 마음으로, 쓰는 사람 입장에서 먼저 생각하려고 합니다.</p>
+  </div>
+</section>
+
+<style>
+.skills div{display:flex;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.skills dt{width:100px;flex-shrink:0;font-weight:700}
+.skills dd{color:var(--sub)}
+</style>
+<section id="skills">
+  <div class="inner">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <div><dt>Frontend</dt><dd>HTML, CSS, JavaScript, React</dd></div>
+      <div><dt>Backend</dt><dd>Java, Spring Boot</dd></div>
+      <div><dt>Database</dt><dd>MySQL</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.card:hover{border-color:var(--text)}
+.thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--line);color:var(--text);font-size:20px;font-weight:700}
+.card-body{padding:20px}
+.card-body p{color:var(--sub);font-size:15px;margin:6px 0 12px}
+.card-body small{color:var(--point);font-weight:700}
+@media (max-width:600px){.cards{grid-template-columns:1fr}}
+.detail{margin-top:56px}
+.detail h3{font-size:18px;margin:28px 0 10px}
+.detail p,.detail li{color:var(--sub);font-size:15px}
+.detail ul{padding-left:20px}
+.detail table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.detail th,.detail td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.detail th{width:96px;color:var(--text)}
+.detail td{color:var(--sub)}
+.detail .me td,.detail .me th{color:var(--text);font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px;color:var(--sub)}
+.steps span{border:1px solid var(--line);padding:4px 10px;border-radius:4px;background:var(--bg)}
+@media (max-width:600px){.detail th{width:72px}}
+</style>
+<section id="portfolio" class="alt">
+  <div class="inner">
+    <h2>Portfolio</h2>
+    <div class="cards">
+      <article class="card">
+        <div class="thumb">오빵도</div>
+        <div class="card-body">
+          <h3><a href="#obbangdo">오빵도 - 지방 빵집 당일배송 주문 사이트</a></h3>
+          <p>지방 빵집의 빵을 하루 3회차(11시·14시·17시)로 주문해 KTX로 받고, 서울역에서 QR로 픽업하는 웹사이트입니다. 4명이 팀으로 만들었고, 저는 팀장으로 상품·빵집 관리와 회차 달성률에 따른 자동 확정을 맡았습니다.</p>
+          <small>React · Spring Boot · MySQL · 토스페이먼츠(테스트) / 팀 프로젝트 4인</small>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">준비 중</div>
+        <div class="card-body">
+          <h3>다음 프로젝트</h3>
+          <p>정리되는 대로 올리겠습니다.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">준비 중</div>
+        <div class="card-body">
+          <h3>다음 프로젝트</h3>
+          <p>정리되는 대로 올리겠습니다.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">준비 중</div>
+        <div class="card-body">
+          <h3>다음 프로젝트</h3>
+          <p>정리되는 대로 올리겠습니다.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="detail" id="obbangdo">
+      <h2>오빵도 자세히 보기</h2>
+      <p>지방 빵집의 빵을 KTX로 당일 서울역까지 배송하는 회차제 주문 웹사이트입니다. 빵집은 서울 매장 없이 판로를 얻고, 고객은 왕복 이동 없이 당일 구운 빵을 서울역에서 QR로 받습니다. 가상의 빵집과 테스트 결제를 쓴 학습용 프로젝트이고, 실제 주문과 배송은 없습니다.</p>
+
+      <h3>프로젝트 정보</h3>
+      <table>
+        <tr><th>기간</th><td>2026.11.27 ~ 12.20 (발표 12.21)</td></tr>
+        <tr><th>인원</th><td>4명 (팀장 이동현, 조백, 이홍직, 이수인)</td></tr>
+        <tr><th>기술</th><td>React, Java 17, Spring Boot, JPA, MySQL, 토스페이먼츠(테스트), Notion</td></tr>
+        <tr><th>범위</th><td>고객 화면 8개, 관리자 화면 5개 (MVP 13페이지)</td></tr>
+      </table>
+
+      <h3>핵심 아이디어: 회차제</h3>
+      <p>하루 3번(11:00, 14:00, 17:00) 서울역 도착 회차를 고르고 주문합니다. 마감 시각에 주문 수량이 기준 이상이면 회차가 확정되어 빵을 준비하고, 미달이면 자동으로 환불됩니다. 빵집은 확정된 주문만 만들기 때문에 재고 부담이 없습니다.</p>
+      <div class="steps"><span>주문접수</span><span>회차 확정</span><span>빵집 준비완료</span><span>서울 출발</span><span>픽업 대기</span><span>수령완료</span></div>
+
+      <h3>팀 역할</h3>
+      <table>
+        <tr class="me"><th>A 이동현</th><td>상품·빵집, 배송 회차, 달성률 계산, 마감 시 자동 확정(스케줄러), 관리자 화면</td></tr>
+        <tr><th>B 조백</th><td>회원가입·로그인, 포인트, 관리자 권한, 배포</td></tr>
+        <tr><th>C 이홍직</th><td>장바구니, 주문, 수수료 계산, 테스트 결제, 취소·환불</td></tr>
+        <tr><th>D 이수인</th><td>주문 상태 6단계, 서울역 QR 발급·확인, 픽업 처리</td></tr>
+      </table>
+
+      <h3>제가 맡은 일 (A: 상품·회차)</h3>
+      <ul>
+        <li>빵집, 상품, 카테고리 조회·등록 API와 메인·상품 화면 연결</li>
+        <li>회차(11시·14시·17시) 생성·조회와 달성률 계산</li>
+        <li>마감 시각에 회차를 자동 확정하는 스케줄러, 최대 수량이 차면 즉시 확정</li>
+        <li>빵집·상품·회차를 관리하는 관리자 화면 (최대 수량과 확정 기준 직접 설정)</li>
+        <li>팀장으로서 기획서, ERD, API 명세 정리와 팀원 간 통합 조율</li>
+      </ul>
+
+      <h3>설계에서 신경 쓴 점</h3>
+      <ul>
+        <li>Controller → Service → Repository로 계층을 나눠 규칙이 바뀌면 Service만 고치도록 했습니다.</li>
+        <li>회차 확정, 환불, 수량 반영은 하나의 트랜잭션으로 묶도록 설계했습니다.</li>
+        <li>같은 회차에 동시 주문이 들어와도 최대 수량을 넘기지 않도록 설계했습니다.</li>
+        <li>수수료 구간, 적립률, 마감 시각 같은 규칙값은 한곳에 모으는 것을 원칙으로 했습니다.</li>
+      </ul>
+
+      <h3>아쉬운 점과 개선 계획</h3>
+      <ul>
+        <li>포인트 적립·사용을 결제, 취소, 수령 단계와 자동으로 연결하기</li>
+        <li>회차 수량이 가득 차면 마감 전에 조기 확정하기</li>
+        <li>결제 승인 시 마감 시각을 다시 확인하고, 자동 테스트로 안정화하기</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+form{max-width:520px;display:flex;flex-direction:column;gap:12px;margin-top:20px}
+input,textarea{font:inherit;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text)}
+form .btn{align-self:flex-start}
+.contact-list{list-style:none;margin:16px 0 8px}
+.contact-list li{padding:8px 0;border-bottom:1px solid var(--line);max-width:520px}
+.contact-list span{display:inline-block;width:72px;color:var(--sub)}
+.contact-list a{color:var(--point);text-decoration:underline}
+.mini{font:inherit;font-size:13px;padding:2px 10px;margin-left:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--text);cursor:pointer}
+footer{text-align:center;padding:28px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section id="contact">
+  <div class="inner">
+    <h2>Contact</h2>
+    <p>궁금한 점이 있으면 편하게 남겨 주세요.</p>
+    <ul class="contact-list">
+      <li><span>이메일</span> <b id="mailText">ldh9609@naver.com</b> <button type="button" class="mini" id="copyBtn">복사</button></li>
+      <li><span>카카오톡</span> <a href="https://open.kakao.com/o/sdrzTF4f" target="_blank" rel="noopener">오픈채팅방 입장하기</a></li>
+    </ul>
+    <form id="contactForm">
+      <input id="name" placeholder="이름" aria-label="이름" required>
+      <textarea id="message" rows="5" placeholder="내용" aria-label="내용" required></textarea>
+      <button class="btn fill" type="submit">메일 보내기</button>
+      <p id="notice" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer>© 2026 동현. Portfolio.</footer>
+
+<script>
+// 작성한 내용을 담아 메일 앱을 엽니다. 안 열리면 주소 복사 버튼을 쓰세요.
+const MY_EMAIL = "ldh9609@naver.com";
+const notice = document.getElementById("notice");
+document.getElementById("contactForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  const name = document.getElementById("name").value;
+  const message = document.getElementById("message").value;
+  location.href = "mailto:" + MY_EMAIL
+    + "?subject=" + encodeURIComponent("[포트폴리오] " + name + "님의 문의")
+    + "&body=" + encodeURIComponent(message);
+  notice.textContent = "메일 앱이 열리지 않으면 위의 이메일 주소를 복사해서 보내 주세요.";
+});
+document.getElementById("copyBtn").addEventListener("click", function () {
+  const btn = this;
+  const done = function () { btn.textContent = "복사됨"; };
+  try { navigator.clipboard.writeText(MY_EMAIL).then(done, function () { btn.textContent = "직접 복사해 주세요"; }); }
+  catch (e) { btn.textContent = "직접 복사해 주세요"; }
+});
+</script>
+</body>
+</html>
