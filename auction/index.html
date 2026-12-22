@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포인트 경매 드래프트 진행 도구</title>
+<style>
+  :root{
+    --navy:#1B1F3B;
+    --navy2:#262B4E;
+    --navy3:#323870;
+    --orange:#E8590C;
+    --orange-dark:#C64A0A;
+    --orange-light:#FBD9C2;
+    --gold:#F4B400;
+    --cream:#FFF7EE;
+    --gray:#5B5F73;
+    --gray-light:#8A8FA3;
+    --line:#E8E4DD;
+    --white:#FFFFFF;
+    --green:#2E7D46;
+    --green-bg:#E7F5EB;
+    --red:#B23A3A;
+    --red-bg:#FBEAEA;
+    --shadow: 0 2px 10px rgba(27,31,59,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+    background: #F6F5F2;
+    color: var(--navy);
+    line-height:1.5;
+  }
+  .num{ font-variant-numeric: tabular-nums; font-family: Georgia, "Times New Roman", serif; }
+
+  /* ---------- header ---------- */
+  header.top{
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position: sticky; top:0; z-index: 50;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  header.top .brand{ display:flex; align-items:center; gap:12px; }
+  header.top .ball{
+    width:30px;height:30px;border-radius:50%;
+    background: var(--orange);
+    position:relative; overflow:hidden; flex:none;
+  }
+  header.top .ball::before, header.top .ball::after{
+    content:""; position:absolute; background: var(--navy);
+  }
+  header.top .ball::before{ left:14px; top:0; width:2px; height:30px; }
+  header.top .ball::after{ left:0; top:14px; width:30px; height:2px; }
+  header.top h1{ font-size:17px; margin:0; font-weight:800; letter-spacing:0.2px; }
+  header.top .phase-tag{
+    font-size:11px; color: var(--gold); font-weight:700; letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  header.top .actions{ display:flex; gap:8px; }
+
+  /* ---------- generic buttons ---------- */
+  button{
+    font-family:inherit; cursor:pointer; border:none; border-radius:8px;
+    font-weight:700; transition: all .12s ease;
+  }
+  button:disabled{ cursor:not-allowed; opacity:.45; }
+  .btn{
+    padding:9px 16px; font-size:13.5px; background:var(--white); color:var(--navy);
+    border:1px solid var(--line);
+  }
+  .btn:hover:not(:disabled){ border-color: var(--orange); color:var(--orange-dark); }
+  .btn-primary{ background:var(--orange); color:var(--white); border:1px solid var(--orange);}
+  .btn-primary:hover:not(:disabled){ background:var(--orange-dark); }
+  .btn-ghost{ background:transparent; color:#C7CBE0; border:1px solid #3A4070; }
+  .btn-ghost:hover:not(:disabled){ background:#2A3060; color:var(--white); }
+  .btn-sm{ padding:6px 10px; font-size:12px; border-radius:6px; }
+  .btn-danger{ background:var(--red); color:var(--white); border:1px solid var(--red); }
+  .btn-danger:hover:not(:disabled){ background:#8f2d2d; }
+  .btn-gold{ background:var(--gold); color:var(--navy); border:1px solid var(--gold); }
+  .btn-gold:hover:not(:disabled){ filter:brightness(0.95); }
+  .btn-block{ width:100%; }
+
+  /* ---------- layout ---------- */
+  main{ max-width:1240px; margin:0 auto; padding:26px 20px 80px; }
+  .grid{ display:grid; gap:18px; }
+  .card{
+    background:var(--white); border:1px solid var(--line); border-radius:14px;
+    box-shadow: var(--shadow); padding:20px;
+  }
+  .card h2{ margin:0 0 4px; font-size:18px; }
+  .card .sub{ color:var(--gray); font-size:13px; margin:0 0 16px; }
+  .section-title{ font-size:13px; font-weight:800; color:var(--orange-dark); text-transform:uppercase; letter-spacing:0.5px; margin: 0 0 10px;}
+
+  input[type=text], input[type=number], textarea, select{
+    font-family:inherit; border:1px solid var(--line); border-radius:8px; padding:9px 10px;
+    font-size:14px; color:var(--navy); background:var(--white); width:100%;
+  }
+  input:focus, textarea:focus, select:focus{ outline:2px solid var(--orange); outline-offset:1px; border-color:var(--orange);}
+  textarea{ resize:vertical; min-height:92px; font-size:13px; line-height:1.6; }
+  label.field-label{ font-size:12px; color:var(--gray); font-weight:700; display:block; margin-bottom:5px; }
+
+  /* ================= SETUP ================= */
+  #setup-view .grid-2{ grid-template-columns: 1fr 1fr; align-items:start; }
+  .team-setup-row{
+    display:grid; grid-template-columns: 1fr 110px 120px; gap:10px; align-items:end;
+    padding:12px; border:1px solid var(--line); border-radius:10px; margin-bottom:10px; background:var(--cream);
+  }
+  .team-setup-row .budget-preview{ font-family:Georgia,serif; font-weight:800; color:var(--orange-dark); font-size:15px; }
+  .pos-order-row{
+    display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line);
+    border-radius:8px; margin-bottom:8px; background:var(--cream);
+  }
+  .pos-order-row .idx{
+    width:26px; height:26px; border-radius:50%; background:var(--navy); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:none;
+  }
+  .pos-order-row .name{ font-weight:700; flex:1; }
+  .pos-order-row .arrows{ display:flex; gap:4px; }
+  .pool-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:14px; }
+  .pool-item label.field-label{ display:flex; justify-content:space-between; }
+  .pool-count{ color:var(--gray-light); font-weight:600; }
+  .start-bar{
+    position:sticky; bottom:0; background:linear-gradient(to top, #F6F5F2 60%, transparent);
+    padding-top:24px; margin-top:10px;
+  }
+  .warn-box{
+    background:var(--red-bg); border:1px solid #E3B8B8; color:var(--red); border-radius:10px;
+    padding:12px 14px; font-size:13px; margin-bottom:14px; display:none;
+  }
+  .warn-box.show{ display:block; }
+
+  /* ================= AUCTION ================= */
+  .pos-progress{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .pos-chip{
+    padding:8px 14px; border-radius:20px; font-size:13px; font-weight:700;
+    background:var(--white); border:1px solid var(--line); color:var(--gray);
+  }
+  .pos-chip.current{ background:var(--orange); border-color:var(--orange); color:var(--white); }
+  .pos-chip.done{ background:var(--navy); border-color:var(--navy); color:#C7CBE0; }
+
+  .auction-layout{ display:grid; grid-template-columns: 1.1fr 1.5fr; gap:20px; align-items:start; }
+  .player-stage{
+    background:var(--navy); color:var(--white); border-radius:16px; padding:26px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .player-stage .pos-tag{
+    display:inline-block; background:var(--gold); color:var(--navy); font-weight:800;
+    font-size:12px; padding:4px 12px; border-radius:20px; margin-bottom:14px;
+  }
+  .player-stage .pname{ font-size:34px; font-weight:800; margin:0 0 6px; }
+  .player-stage .pstart{ color:#9AA0C0; font-size:13px; margin-bottom:20px; }
+  .timer-wrap{ position:relative; width:170px; height:170px; margin:0 auto 18px; }
+  .timer-wrap svg{ transform: rotate(-90deg); width:170px; height:170px; }
+  .timer-wrap circle.bg{ fill:none; stroke:#2A3060; stroke-width:10; }
+  .timer-wrap circle.fg{ fill:none; stroke:var(--orange); stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset .3s linear, stroke .3s; }
+  .timer-wrap .tnum{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:46px; font-weight:800; font-family:Georgia,serif;
+  }
+  .bid-now{ margin-bottom:16px; }
+  .bid-now .lbl{ font-size:12px; color:#9AA0C0; }
+  .bid-now .amt{ font-size:30px; font-weight:800; color:var(--gold); font-family:Georgia,serif; }
+  .bid-now .team{ font-size:15px; font-weight:700; margin-top:2px; }
+  .stage-actions{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .queue-note{ margin-top:16px; font-size:12px; color:#9AA0C0; }
+  .queue-note b{ color:#D8DBEF; }
+
+  .team-bid-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .team-bid-card{
+    border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--white);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .team-bid-card.leading{ border-color:var(--orange); background:#FFF3EA; box-shadow:0 0 0 2px var(--orange-light); }
+  .team-bid-card.filled{ opacity:.5; }
+  .team-bid-card .tb-head{ display:flex; justify-content:space-between; align-items:center; }
+  .team-bid-card .tname{ font-weight:800; font-size:15px; }
+  .grade-badge{
+    font-size:10px; font-weight:800; padding:2px 8px; border-radius:10px; color:var(--white);
+  }
+  .g-S{ background:#E8590C; } .g-A{ background:#EF7B33; } .g-B{ background:#F5A15C; } .g-C{ background:#F9C89A; color:var(--navy); }
+  .tb-stats{ display:flex; justify-content:space-between; font-size:12px; color:var(--gray); }
+  .tb-stats b{ color:var(--navy); font-family:Georgia,serif; font-size:13px; }
+  .tb-bidrow{ display:flex; gap:6px; align-items:center; }
+  .tb-bidrow input{ width:90px; padding:7px 8px; font-size:13px; }
+  .tb-bidrow button{ flex:1; padding:8px; font-size:13px; }
+  .tb-max-warn{ font-size:11px; color:var(--red); }
+
+  .roster-mini{ display:flex; gap:4px; margin-top:2px; flex-wrap:wrap; }
+  .roster-mini span{
+    font-size:10px; padding:2px 6px; border-radius:5px; background:var(--cream); color:var(--gray);
+    border:1px solid var(--line);
+  }
+  .roster-mini span.on{ background:var(--navy); color:var(--white); border-color:var(--navy); }
+
+  .board-card{ margin-top:20px; }
+  .board-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .board-table th, .board-table td{ padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  .board-table th{ color:var(--gray); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+  .board-table td.pos-empty{ color:#C7C9D6; font-style:italic; }
+  .board-table tr:last-child td{ border-bottom:none; }
+
+  .log-card{ margin-top:20px; max-height:260px; overflow-y:auto; }
+  .log-row{ display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px dashed var(--line); }
+  .log-row:last-child{ border-bottom:none; }
+  .log-row .lp{ font-weight:700; }
+  .log-row .lm{ color:var(--gray); font-size:12px; }
+  .log-empty{ color:var(--gray-light); font-size:13px; text-align:center; padding:20px 0; }
+
+  .assign-panel{
+    margin-top:14px; background:var(--gold); border-radius:10px; padding:12px 14px;
+  }
+  .assign-panel p{ margin:0 0 8px; font-size:13px; font-weight:700; color:var(--navy); }
+  .assign-panel .opts{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* ================= SUMMARY ================= */
+  .summary-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .team-final-card{ border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--white); }
+  .team-final-card h3{ margin:0 0 2px; font-size:17px; }
+  .team-final-card .meta{ font-size:12px; color:var(--gray); margin-bottom:12px; }
+  .team-final-card table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .team-final-card td{ padding:6px 0; border-bottom:1px solid var(--line); }
+  .team-final-card td.pos{ color:var(--gray); width:38%; }
+  .team-final-card td.pname{ font-weight:700; }
+  .team-final-card td.price{ text-align:right; color:var(--orange-dark); font-weight:700; font-family:Georgia,serif; }
+  .team-final-card tr:last-child td{ border-bottom:none; }
+  .team-final-card .total{ margin-top:10px; padding-top:10px; border-top:2px solid var(--navy); display:flex; justify-content:space-between; font-weight:800; }
+
+  .empty-note{ color:var(--gray-light); font-style:italic; }
+
+  @media (max-width: 860px){
+    .auction-layout{ grid-template-columns:1fr; }
+    .team-bid-grid{ grid-template-columns:1fr; }
+    .setup-grid-2, #setup-view .grid-2{ grid-template-columns:1fr !important; }
+    .pool-grid{ grid-template-columns:1fr; }
+    .summary-grid{ grid-template-columns:1fr; }
+    .team-setup-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="ball"></div>
+    <div>
+      <h1>포인트 경매 드래프트</h1>
+      <div class="phase-tag" id="phase-tag">설정</div>
+    </div>
+  </div>
+  <div class="actions" id="header-actions"></div>
+</header>
+
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   상수 & 기본 데이터
+============================================================ */
+const GRADE_FEE = { S:450, A:350, B:250, C:150 };
+const CAP = 1300;
+const MIN_PRICE = 10;
+const MIN_RAISE = 10;
+const BASE_TIME = 30;
+const RESET_TIME = 5;
+const ALL_POSITIONS = ["센터","포워드","포인트가드","슈팅가드","파이브맨"];
+const DEFAULT_ORDER = ["포인트가드","센터","슈팅가드","포워드","파이브맨"];
+const DEFAULT_POOL = {
+  "센터": ["센터A","센터B","센터C","센터D"],
+  "포워드": ["포워드A","포워드B","포워드C","포워드D"],
+  "포인트가드": ["가드A","가드B","가드C","가드D"],
+  "슈팅가드": ["슈터A","슈터B","슈터C","슈터D"],
+  "파이브맨": ["파이브A","파이브B","파이브C","파이브D"],
+};
+const TEAM_COLORS = ["#E8590C","#2E5FB2","#2E7D46","#8A3FBF","#B2882E","#B2382E"];
+
+const STORAGE_KEY = "bball_auction_state_v1";
+
+/* ============================================================
+   상태
+============================================================ */
+let state = null;
+
+function freshState(){
+  return {
+    phase: "setup", // setup | auction | summary
+    teamCount: 4,
+    teams: [0,1,2,3].map(i => ({
+      id: "t"+i,
+      name: ["A팀","B팀","C팀","D팀"][i],
+      grade: ["S","A","B","C"][i],
+      budget: CAP - GRADE_FEE[["S","A","B","C"][i]],
+      roster: Object.fromEntries(ALL_POSITIONS.map(p=>[p,null])), // {pos: {name, price} | null}
+    })),
+    positionOrder: [...DEFAULT_ORDER],
+    pool: JSON.parse(JSON.stringify(DEFAULT_POOL)),
+    posIndex: 0,
+    queue: [],           // current position's shuffled remaining player names
+    attempts: {},         // playerName -> unsold count
+    auction: null,        // {player, position, startPrice, highBid, highTeam, timeLeft, hasBid, running, timerId}
+    log: [],              // {position, player, teamId, price}
+    pendingAssign: null,  // {position, player, eligibleTeamIds} when manual final-unsold assignment needed
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      parsed.auction && (parsed.auction.running = false); // never resume a live timer automatically
+      return parsed;
+    }
+  }catch(e){ /* ignore */ }
+  return freshState();
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+}
+
+state = loadState();
+
+/* ============================================================
+   유틸
+============================================================ */
+function fmtP(n){ return n.toLocaleString("ko-KR") + "P"; }
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function teamById(id){ return state.teams.find(t=>t.id===id); }
+function emptySlotCount(team){
+  return ALL_POSITIONS.filter(p => team.roster[p]===null).length;
+}
+function maxAllowedBid(team, currentPosition){
+  const otherEmpty = emptySlotCount(team) - (team.roster[currentPosition]===null ? 1 : 0);
+  return team.budget - otherEmpty*MIN_PRICE;
+}
+function teamsMissingPosition(position){
+  return state.teams.filter(t => t.roster[position]===null);
+}
+function allTeamsFilled(position){
+  return state.teams.every(t => t.roster[position] !== null);
+}
+
+/* ============================================================
+   렌더 루트
+============================================================ */
+function render(){
+  saveState();
+  document.getElementById("phase-tag").textContent =
+    state.phase==="setup" ? "설정" : state.phase==="auction" ? "경매 진행 중" : "경매 종료";
+  renderHeaderActions();
+  const app = document.getElementById("app");
+  if(state.phase==="setup") app.innerHTML = "";
+  if(state.phase==="setup") renderSetup(app);
+  else if(state.phase==="auction") renderAuction(app);
+  else renderSummary(app);
+}
+
+function renderHeaderActions(){
+  const el = document.getElementById("header-actions");
+  el.innerHTML = "";
+  if(state.phase!=="setup"){
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "btn-ghost btn-sm";
+    resetBtn.textContent = "처음부터 다시 설정";
+    resetBtn.onclick = () => {
+      if(confirm("진행 중인 모든 경매 데이터가 초기화됩니다. 계속할까요?")){
+        stopTimer();
+        state = freshState();
+        render();
+      }
+    };
+    el.appendChild(resetBtn);
+    Object.assign(resetBtn.style, {background:"transparent"});
+  }
+}
+
+/* ============================================================
+   SETUP 화면
+============================================================ */
+function renderSetup(app){
+  const s = document.createElement("div");
+  s.id = "setup-view";
+
+  s.innerHTML = `
+    <div class="warn-box" id="setup-warn"></div>
+    <div class="grid grid-2" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="section-title">팀 설정</div>
+        <h2 style="margin-bottom:2px;">팀장 등급 &amp; 예산</h2>
+        <p class="sub">등급을 정하면 예산이 자동 계산됩니다 (전체 캡 ${fmtP(CAP)}).</p>
+        <div id="team-rows"></div>
+        <button class="btn btn-sm" id="add-team-btn">+ 팀 추가</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">경매 순서</div>
+        <h2 style="margin-bottom:2px;">포지션 진행 순서</h2>
+        <p class="sub">포지션 순서는 여기서 정하고, 포지션 안 선수 순서는 경매 시작 시 자동으로 무작위 추첨됩니다.</p>
+        <div id="pos-order-rows"></div>
+        <button class="btn btn-sm" id="shuffle-order-btn">🔀 순서 무작위 섞기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">선수 풀</div>
+      <h2 style="margin-bottom:2px;">포지션별 선수 명단</h2>
+      <p class="sub">한 줄에 한 명씩 입력하세요. 팀 수보다 선수가 많아도 되고, 팀 수만큼 채워지면 그 포지션 경매는 자동 종료됩니다.</p>
+      <div class="pool-grid" id="pool-grid"></div>
+    </div>
+
+    <div class="start-bar">
+      <button class="btn btn-primary btn-block" id="start-auction-btn" style="padding:16px; font-size:16px;">🏀 경매 시작</button>
+    </div>
+  `;
+  app.appendChild(s);
+
+  renderTeamRows();
+  renderPosOrderRows();
+  renderPoolGrid();
+
+  document.getElementById("add-team-btn").onclick = () => {
+    if(state.teams.length >= 6){ return; }
+    const i = state.teams.length;
+    const letter = String.fromCharCode(65+i);
+    state.teams.push({
+      id:"t"+i, name: letter+"팀", grade:"B", budget: CAP-GRADE_FEE.B,
+      roster: Object.fromEntries(ALL_POSITIONS.map(p=>[p,null])),
+    });
+    renderTeamRows();
+  };
+  document.getElementById("shuffle-order-btn").onclick = () => {
+    state.positionOrder = shuffle(state.positionOrder);
+    renderPosOrderRows();
+  };
+  document.getElementById("start-auction-btn").onclick = startAuctionFlow;
+}
+
+function renderTeamRows(){
+  const wrap = document.getElementById("team-rows");
+  wrap.innerHTML = "";
+  state.teams.forEach((team, idx) => {
+    const row = document.createElement("div");
+    row.className = "team-setup-row";
+    row.innerHTML = `
+      <div>
+        <label class="field-label">팀 이름</label>
+        <input type="text" value="${escapeHtml(team.name)}" data-role="name" />
+      </div>
+      <div>
+        <label class="field-label">팀장 등급</label>
+        <select data-role="grade">
+          ${["S","A","B","C"].map(g=>`<option value="${g}" ${team.grade===g?"selected":""}>${g}등급</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">경매 예산</label>
+        <div class="budget-preview">${fmtP(team.budget)}</div>
+      </div>
+    `;
+    row.querySelector('[data-role="name"]').oninput = (e)=>{ team.name = e.target.value; };
+    row.querySelector('[data-role="grade"]').onchange = (e)=>{
+      team.grade = e.target.value;
+      team.budget = CAP - GRADE_FEE[team.grade];
+      renderTeamRows();
+    };
+    if(state.teams.length > 2){
+      const rm = document.createElement("button");
+      rm.className = "btn btn-sm";
+      rm.textContent = "삭제";
+      rm.style.marginTop = "18px";
+      rm.onclick = ()=>{ state.teams.splice(idx,1); renderTeamRows(); };
+      row.appendChild(rm);
+    }
+    wrap.appendChild(row);
+  });
+}
+
+function renderPosOrderRows(){
+  const wrap = document.getElementById("pos-order-rows");
+  wrap.innerHTML = "";
+  state.positionOrder.forEach((pos, idx) => {
+    const row = document.createElement("div");
+    row.className = "pos-order-row";
+    row.innerHTML = `
+      <div class="idx">${idx+1}</div>
+      <div class="name">${pos}</div>
+      <div class="arrows">
+        <button class="btn btn-sm" data-dir="up" ${idx===0?"disabled":""}>▲</button>
+        <button class="btn btn-sm" data-dir="down" ${idx===state.positionOrder.length-1?"disabled":""}>▼</button>
+      </div>
+    `;
+    row.querySelector('[data-dir="up"]').onclick = ()=>{
+      [state.positionOrder[idx-1], state.positionOrder[idx]] = [state.positionOrder[idx], state.positionOrder[idx-1]];
+      renderPosOrderRows();
+    };
+    row.querySelector('[data-dir="down"]').onclick = ()=>{
+      [state.positionOrder[idx+1], state.positionOrder[idx]] = [state.positionOrder[idx], state.positionOrder[idx+1]];
+      renderPosOrderRows();
+    };
+    wrap.appendChild(row);
+  });
+}
+
+function renderPoolGrid(){
+  const wrap = document.getElementById("pool-grid");
+  wrap.innerHTML = "";
+  ALL_POSITIONS.forEach(pos => {
+    const item = document.createElement("div");
+    item.className = "pool-item";
+    const names = state.pool[pos] || [];
+    item.innerHTML = `
+      <label class="field-label"><span>${pos}</span><span class="pool-count" id="cnt-${pos}">${names.length}명</span></label>
+      <textarea data-pos="${pos}">${names.join("\n")}</textarea>
+    `;
+    const ta = item.querySelector("textarea");
+    ta.oninput = (e)=>{
+      const list = e.target.value.split("\n").map(x=>x.trim()).filter(Boolean);
+      state.pool[pos] = list;
+      document.getElementById("cnt-"+pos).textContent = list.length+"명";
+    };
+    wrap.appendChild(item);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function startAuctionFlow(){
+  const warn = document.getElementById("setup-warn");
+  const problems = [];
+  if(state.teams.length < 2) problems.push("팀은 최소 2개 이상이어야 합니다.");
+  const names = state.teams.map(t=>t.name.trim());
+  if(new Set(names).size !== names.length) problems.push("팀 이름이 중복됩니다.");
+  ALL_POSITIONS.forEach(pos=>{
+    if((state.pool[pos]||[]).length < 1) problems.push(`"${pos}" 포지션에 선수가 1명 이상 필요합니다.`);
+  });
+  if(problems.length){
+    warn.innerHTML = problems.map(p=>"⚠ "+p).join("<br>");
+    warn.classList.add("show");
+    return;
+  }
+  warn.classList.remove("show");
+
+  state.phase = "auction";
+  state.posIndex = 0;
+  state.log = [];
+  state.attempts = {};
+  state.teams.forEach(t=> t.roster = Object.fromEntries(ALL_POSITIONS.map(p=>[p,null])) );
+  beginPosition(state.positionOrder[0]);
+  render();
+}
+
+/* ============================================================
+   경매 진행 로직
+============================================================ */
+function beginPosition(position){
+  state.queue = shuffle(state.pool[position]);
+  nextPlayerOrAdvance();
+}
+
+function nextPlayerOrAdvance(){
+  const position = state.positionOrder[state.posIndex];
+
+  if(allTeamsFilled(position) || state.queue.length===0){
+    advanceToNextPosition();
+    return;
+  }
+  const player = state.queue.shift();
+  state.auction = {
+    player, position,
+    startPrice: MIN_PRICE,
+    highBid: 0,
+    highTeam: null,
+    timeLeft: BASE_TIME,
+    hasBid: false,
+    running: false,
+  };
+  state.pendingAssign = null;
+}
+
+function advanceToNextPosition(){
+  const position = state.positionOrder[state.posIndex];
+  if(!allTeamsFilled(position)){
+    state.log.push({position, player:null, teamId:null, price:null, note:"채워지지 않은 채로 포지션 종료"});
+  }
+  state.posIndex++;
+  state.auction = null;
+  if(state.posIndex >= state.positionOrder.length){
+    stopTimer();
+    state.phase = "summary";
+    return;
+  }
+  beginPosition(state.positionOrder[state.posIndex]);
+}
+
+let timerHandle = null;
+function stopTimer(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+  if(state.auction) state.auction.running = false;
+}
+function startTimer(){
+  if(!state.auction || state.auction.running) return;
+  state.auction.running = true;
+  timerHandle = setInterval(()=>{
+    if(!state.auction){ stopTimer(); return; }
+    state.auction.timeLeft -= 1;
+    if(state.auction.timeLeft <= 0){
+      stopTimer();
+      onTimerExpire(); // triggers its own full render() via finalizeSale/handleUnsold
+    } else {
+      renderPlayerStage(); // lightweight: only updates the countdown, keeps bid inputs intact
+    }
+  }, 1000);
+  render();
+}
+function pauseTimer(){ stopTimer(); render(); }
+
+function onTimerExpire(){
+  const a = state.auction;
+  if(a.hasBid){
+    finalizeSale(a.highTeam, a.highBid);
+  } else {
+    handleUnsold();
+  }
+}
+
+function placeBid(teamId, amount){
+  const a = state.auction;
+  if(!a) return;
+  const team = teamById(teamId);
+  if(!team || team.roster[a.position]!==null) return;
+  if(team.id===a.highTeam) return;
+
+  // snap up to nearest valid raise unit
+  const minValid = a.hasBid ? a.highBid+MIN_RAISE : a.startPrice;
+  let amt = Math.max(amount, minValid);
+  if((amt - a.startPrice) % MIN_RAISE !== 0){
+    amt = a.startPrice + Math.ceil((amt-a.startPrice)/MIN_RAISE)*MIN_RAISE;
+  }
+  const cap = maxAllowedBid(team, a.position);
+  if(amt > cap){
+    alert(team.name+"의 최대 입찰 가능 금액("+fmtP(cap)+")을 초과합니다.");
+    return;
+  }
+  a.highBid = amt;
+  a.highTeam = teamId;
+  a.hasBid = true;
+  a.timeLeft = RESET_TIME;
+  render();
+}
+
+function finalizeSale(teamId, price){
+  const a = state.auction;
+  stopTimer();
+  const team = teamById(teamId);
+  team.roster[a.position] = { name:a.player, price };
+  team.budget -= price;
+  state.log.unshift({position:a.position, player:a.player, teamId, price});
+  state.auction = null;
+  nextPlayerOrAdvance();
+  render();
+}
+
+function handleUnsold(){
+  const a = state.auction;
+  const key = a.position+"::"+a.player;
+  const count = (state.attempts[key]||0)+1;
+  state.attempts[key] = count;
+
+  if(count >= 2){
+    const eligible = teamsMissingPosition(a.position);
+    if(eligible.length === 0){
+      state.auction = null;
+      nextPlayerOrAdvance();
+      render();
+      return;
+    }
+    if(eligible.length === 1){
+      const t = eligible[0];
+      t.roster[a.position] = { name:a.player, price: MIN_PRICE };
+      t.budget -= MIN_PRICE;
+      state.log.unshift({position:a.position, player:a.player, teamId:t.id, price:MIN_PRICE, note:"최종 유찰 자동 배정"});
+      state.auction = null;
+      nextPlayerOrAdvance();
+      render();
+    } else {
+      state.pendingAssign = { position:a.position, player:a.player, eligibleTeamIds: eligible.map(t=>t.id) };
+      render();
+    }
+  } else {
+    state.queue.push(a.player);
+    state.log.unshift({position:a.position, player:a.player, teamId:null, price:null, note:"1차 유찰 · 순서 마지막으로 이동"});
+    state.auction = null;
+    nextPlayerOrAdvance();
+    render();
+  }
+}
+
+function manualAssign(teamId){
+  const pa = state.pendingAssign;
+  if(!pa) return;
+  const t = teamById(teamId);
+  t.roster[pa.position] = { name:pa.player, price: MIN_PRICE };
+  t.budget -= MIN_PRICE;
+  state.log.unshift({position:pa.position, player:pa.player, teamId:t.id, price:MIN_PRICE, note:"최종 유찰 수동 배정"});
+  state.pendingAssign = null;
+  nextPlayerOrAdvance();
+  render();
+}
+
+/* ============================================================
+   AUCTION 화면
+============================================================ */
+function renderAuction(app){
+  app.innerHTML = "";
+  const wrap = document.createElement("div");
+
+  // position progress
+  const prog = document.createElement("div");
+  prog.className = "pos-progress";
+  state.positionOrder.forEach((pos,i)=>{
+    const chip = document.createElement("div");
+    chip.className = "pos-chip " + (i<state.posIndex ? "done" : i===state.posIndex ? "current" : "");
+    chip.textContent = (i+1)+". "+pos;
+    prog.appendChild(chip);
+  });
+  wrap.appendChild(prog);
+
+  const layout = document.createElement("div");
+  layout.className = "auction-layout";
+  layout.innerHTML = `<div class="player-stage" id="player-stage"></div><div id="bid-panel"></div>`;
+  wrap.appendChild(layout);
+
+  const board = document.createElement("div");
+  board.className = "card board-card";
+  board.innerHTML = `<div class="section-title">팀별 로스터 현황</div><div id="board-inner"></div>`;
+  wrap.appendChild(board);
+
+  const logCard = document.createElement("div");
+  logCard.className = "card log-card";
+  logCard.innerHTML = `<div class="section-title">경매 기록</div><div id="log-inner"></div>`;
+  wrap.appendChild(logCard);
+
+  app.appendChild(wrap);
+
+  renderPlayerStage();
+  renderBidPanel();
+  renderBoard();
+  renderLog();
+}
+
+function renderPlayerStage(){
+  const stage = document.getElementById("player-stage");
+  if(!stage) return;
+  const a = state.auction;
+
+  if(state.pendingAssign){
+    const pa = state.pendingAssign;
+    stage.innerHTML = `
+      <div class="pos-tag">${pa.position}</div>
+      <div class="pname">${pa.player}</div>
+      <div class="pstart">2회 연속 유찰 · 최종 배정이 필요합니다</div>
+      <div class="assign-panel" style="text-align:left;">
+        <p>이 포지션이 비어 있는 팀에게 최소가(${fmtP(MIN_PRICE)})로 배정하세요.</p>
+        <div class="opts" id="assign-opts"></div>
+      </div>
+    `;
+    const opts = stage.querySelector("#assign-opts");
+    pa.eligibleTeamIds.forEach(id=>{
+      const team = teamById(id);
+      const b = document.createElement("button");
+      b.className = "btn-gold btn-sm";
+      b.textContent = team.name+"에 배정";
+      b.onclick = ()=> manualAssign(id);
+      opts.appendChild(b);
+    });
+    return;
+  }
+
+  if(!a){
+    stage.innerHTML = `<div class="pname" style="font-size:20px;">다음 선수를 불러오는 중…</div>`;
+    return;
+  }
+
+  const total = a.hasBid ? RESET_TIME : BASE_TIME;
+  const pct = Math.max(0, a.timeLeft) / total;
+  const R = 75, C = 2*Math.PI*R;
+  const urgent = a.timeLeft <= 3;
+  const color = urgent ? "var(--red)" : (a.timeLeft<=10 ? "var(--gold)" : "var(--orange)");
+
+  stage.innerHTML = `
+    <div class="pos-tag">${a.position} · ${state.posIndex+1}/${state.positionOrder.length}번째 포지션</div>
+    <div class="pname">${a.player}</div>
+    <div class="pstart">시작가 ${fmtP(a.startPrice)}</div>
+    <div class="timer-wrap">
+      <svg viewBox="0 0 170 170">
+        <circle class="bg" cx="85" cy="85" r="${R}"></circle>
+        <circle class="fg" cx="85" cy="85" r="${R}"
+          stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"
+          style="stroke:${color};"></circle>
+      </svg>
+      <div class="tnum num" style="color:${color};">${Math.max(0,a.timeLeft)}</div>
+    </div>
+    <div class="bid-now">
+      <div class="lbl">현재 최고가</div>
+      <div class="amt">${a.hasBid ? fmtP(a.highBid) : "입찰 없음"}</div>
+      <div class="team">${a.hasBid ? teamById(a.highTeam).name : "&nbsp;"}</div>
+    </div>
+    <div class="stage-actions" id="stage-actions"></div>
+    <div class="queue-note">남은 대기 선수 (${state.queue.length}명): <b>${state.queue.join(", ")||"없음"}</b></div>
+  `;
+
+  const actions = stage.querySelector("#stage-actions");
+  const timerBtn = document.createElement("button");
+  timerBtn.className = a.running ? "btn-ghost btn-sm" : "btn-gold btn-sm";
+  timerBtn.textContent = a.running ? "⏸ 일시정지" : "▶ 타이머 시작";
+  timerBtn.onclick = ()=> a.running ? pauseTimer() : startTimer();
+  actions.appendChild(timerBtn);
+
+  const soldBtn = document.createElement("button");
+  soldBtn.className = "btn-ghost btn-sm";
+  soldBtn.textContent = "✅ 낙찰 확정";
+  soldBtn.disabled = !a.hasBid;
+  soldBtn.onclick = ()=>{ stopTimer(); finalizeSale(a.highTeam, a.highBid); };
+  actions.appendChild(soldBtn);
+
+  const unsoldBtn = document.createElement("button");
+  unsoldBtn.className = "btn-ghost btn-sm";
+  unsoldBtn.textContent = "❌ 유찰 처리";
+  unsoldBtn.onclick = ()=>{ stopTimer(); handleUnsold(); render(); };
+  actions.appendChild(unsoldBtn);
+}
+
+function renderBidPanel(){
+  const panel = document.getElementById("bid-panel");
+  if(!panel) return;
+  panel.innerHTML = "";
+  const a = state.auction;
+  if(!a || state.pendingAssign){ return; }
+
+  const grid = document.createElement("div");
+  grid.className = "team-bid-grid";
+  state.teams.forEach(team=>{
+    const filled = team.roster[a.position] !== null;
+    const leading = a.highTeam === team.id;
+    const cap = maxAllowedBid(team, a.position);
+    const minValid = a.hasBid ? a.highBid+MIN_RAISE : a.startPrice;
+    const cantAfford = minValid > cap;
+
+    const card = document.createElement("div");
+    card.className = "team-bid-card" + (leading?" leading":"") + (filled?" filled":"");
+    card.innerHTML = `
+      <div class="tb-head">
+        <span class="tname">${team.name}</span>
+        <span class="grade-badge g-${team.grade}">${team.grade}등급</span>
+      </div>
+      <div class="tb-stats">
+        <span>잔여 예산 <b>${fmtP(team.budget)}</b></span>
+        <span>최대 입찰 <b>${fmtP(Math.max(cap,0))}</b></span>
+      </div>
+      <div class="roster-mini">
+        ${ALL_POSITIONS.map(p=>`<span class="${team.roster[p]?'on':''}">${p}</span>`).join("")}
+      </div>
+    `;
+
+    if(!filled){
+      const bidrow = document.createElement("div");
+      bidrow.className = "tb-bidrow";
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = MIN_RAISE;
+      input.value = minValid;
+      input.min = minValid;
+      const btn = document.createElement("button");
+      btn.className = leading ? "btn btn-sm" : "btn-primary btn-sm";
+      btn.textContent = leading ? "최고 입찰 중" : ("입찰 → "+fmtP(minValid));
+      btn.disabled = leading || cantAfford;
+      input.oninput = ()=>{ btn.textContent = leading? "최고 입찰 중" : "입찰 → "+fmtP(Number(input.value)||minValid); };
+      btn.onclick = ()=> placeBid(team.id, Number(input.value)||minValid);
+      bidrow.appendChild(input);
+      bidrow.appendChild(btn);
+      card.appendChild(bidrow);
+      if(cantAfford){
+        const w = document.createElement("div");
+        w.className = "tb-max-warn";
+        w.textContent = "남은 포지션 확보를 위해 더 이상 입찰할 수 없습니다.";
+        card.appendChild(w);
+      }
+    } else {
+      const done = document.createElement("div");
+      done.className = "tb-max-warn";
+      done.style.color = "var(--green)";
+      done.textContent = "이 포지션 확정 완료: " + team.roster[a.position].name;
+      card.appendChild(done);
+    }
+    grid.appendChild(card);
+  });
+  panel.appendChild(grid);
+}
+
+function renderBoard(){
+  const el = document.getElementById("board-inner");
+  if(!el) return;
+  let html = `<table class="board-table"><thead><tr><th>팀</th>${ALL_POSITIONS.map(p=>`<th>${p}</th>`).join("")}<th>잔여 예산</th></tr></thead><tbody>`;
+  state.teams.forEach(t=>{
+    html += `<tr><td><b>${t.name}</b> <span class="grade-badge g-${t.grade}" style="margin-left:4px;">${t.grade}</span></td>`;
+    ALL_POSITIONS.forEach(p=>{
+      const r = t.roster[p];
+      html += r ? `<td>${r.name} <span style="color:var(--gray);">(${fmtP(r.price)})</span></td>` : `<td class="pos-empty">미정</td>`;
+    });
+    html += `<td class="num" style="font-weight:700;">${fmtP(t.budget)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  el.innerHTML = html;
+}
+
+function renderLog(){
+  const el = document.getElementById("log-inner");
+  if(!el) return;
+  if(state.log.length===0){ el.innerHTML = `<div class="log-empty">아직 기록이 없습니다.</div>`; return; }
+  el.innerHTML = state.log.map(entry=>{
+    if(entry.teamId===null){
+      return `<div class="log-row"><span class="lp">${entry.player}</span><span class="lm">${entry.note||""}</span></div>`;
+    }
+    const team = teamById(entry.teamId);
+    return `<div class="log-row"><span class="lp">${entry.player} <span style="color:var(--gray);font-weight:400;">(${entry.position})</span></span><span class="lm">${team?team.name:"?"} · ${fmtP(entry.price)}${entry.note? " · "+entry.note : ""}</span></div>`;
+  }).join("");
+}
+
+/* ============================================================
+   SUMMARY 화면
+============================================================ */
+function renderSummary(app){
+  app.innerHTML = `
+    <div class="card" style="text-align:center; margin-bottom:20px; background:var(--navy); color:var(--white); border:none;">
+      <div class="section-title" style="color:var(--gold);">경매 종료</div>
+      <h2 style="color:var(--white); font-size:24px; margin-bottom:4px;">최종 드래프트 결과</h2>
+      <p class="sub" style="color:#C7CBE0;">아래는 각 팀의 최종 로스터와 잔여 예산입니다.</p>
+    </div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div class="card log-card" style="margin-top:20px;"><div class="section-title">전체 경매 기록</div><div id="log-inner-summary"></div></div>
+  `;
+  const grid = document.getElementById("summary-grid");
+  state.teams.forEach(t=>{
+    const spent = Object.values(t.roster).reduce((sum,r)=> sum + (r? r.price : 0), 0);
+    const card = document.createElement("div");
+    card.className = "team-final-card";
+    card.innerHTML = `
+      <h3>${t.name}</h3>
+      <div class="meta">${t.grade}등급 팀장 · 시작 예산 ${fmtP(CAP-GRADE_FEE[t.grade])}</div>
+      <table>
+        ${ALL_POSITIONS.map(p=>{
+          const r = t.roster[p];
+          return `<tr><td class="pos">${p}</td><td class="pname">${r? r.name : '<span class="empty-note">미정</span>'}</td><td class="price">${r? fmtP(r.price) : ""}</td></tr>`;
+        }).join("")}
+      </table>
+      <div class="total"><span>총 사용</span><span>${fmtP(spent)}</span></div>
+      <div class="total" style="border-top:none; padding-top:0; font-weight:600; font-size:13px; color:var(--gray);"><span>잔여 포인트</span><span>${fmtP(t.budget)}</span></div>
+    `;
+    grid.appendChild(card);
+  });
+
+  const logEl = document.getElementById("log-inner-summary");
+  const sold = state.log.filter(e=>e.teamId!==null);
+  logEl.innerHTML = sold.length ? sold.slice().reverse().map(entry=>{
+    const team = teamById(entry.teamId);
+    return `<div class="log-row"><span class="lp">${entry.player} <span style="color:var(--gray);font-weight:400;">(${entry.position})</span></span><span class="lm">${team?team.name:"?"} · ${fmtP(entry.price)}</span></div>`;
+  }).join("") : `<div class="log-empty">기록 없음</div>`;
+}
+
+/* ============================================================
+   시작
+============================================================ */
+window.__debug = { getState: ()=>state, setState:(s)=>{ state=s; render(); } };
+render();
+</script>
+</body>
+</html>

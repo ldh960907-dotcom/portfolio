@@ -153,6 +153,14 @@ nav a:hover{color:var(--point)}
           <small>React Native · Expo · TypeScript · Supabase / 개인 프로젝트 · AI 활용</small>
         </div>
       </article>
+      <article class="card">
+        <a class="thumb" href="#auction"><img src="assets/auction-live.jpg" alt="농구 경매 드래프트 진행 화면" loading="lazy" width="1440" height="810"></a>
+        <div class="card-body">
+          <h3><a href="#auction">농구 포인트 경매 드래프트 · 팀 구성 진행 도구</a></h3>
+          <p>팀장들이 정해진 포인트로 선수를 경매해 5인 팀을 꾸리는 웹앱입니다. 진행자 혼자 한 화면으로 운영하거나, 팀장들이 각자 기기에서 입찰할 수 있습니다.</p>
+          <small>HTML · CSS · JavaScript / 개인 프로젝트 · AI 활용</small>
+        </div>
+      </article>
     </div>
 
     <div class="detail" id="obbangdo">
@@ -243,6 +251,60 @@ nav a:hover{color:var(--point)}
         <tr><th>동기화</th><td>로그인하면 앱에서 주간 체크인 여부와 최장 실천 일수 등을 계산해 Supabase에 요약 정보만 전송합니다.</td></tr>
         <tr><th>접근 제어</th><td>PostgreSQL에 행 수준 보안(RLS)을 적용했습니다. 친구 목록을 조회하는 SQL 함수는 친구 관계를 확인하고, 사용자가 공개하지 않은 항목은 NULL로 반환합니다.</td></tr>
       </table>
+    </div>
+    <div class="detail" id="auction">
+      <h2>농구 포인트 경매 드래프트 자세히 보기</h2>
+      <p>동호회 농구 드래프트에서는 팀장의 실력 차이가 곧 팀 전력 차이가 되기 쉽습니다. 이 차이를 줄이도록 경매 규칙을 직접 설계해 문서와 PPT로 정리하고, 실제로 진행할 수 있는 웹 도구로 만들었습니다. 구현은 AI와 함께 했습니다.</p>
+
+      <h3>프로젝트 정보</h3>
+      <table>
+        <tr><th>기간</th><td>2026.07 ~ 2026.09</td></tr>
+        <tr><th>인원</th><td>1명 (개인 프로젝트, AI 활용)</td></tr>
+        <tr><th>기술</th><td>HTML, CSS, JavaScript, localStorage, Claude 아티팩트 공유 저장소</td></tr>
+        <tr><th>범위</th><td>설정·경매·결과 화면, 진행자용(오프라인)과 팀장용(온라인) 2개 버전</td></tr>
+      </table>
+
+      <h3>핵심 아이디어: 팀장 등급에 따른 예산 보정</h3>
+      <p>전체 1,300P에서 팀장 등급별 평가 금액을 뺀 만큼만 경매에 쓸 수 있습니다. 실력이 좋은 팀장일수록 예산이 적습니다.</p>
+      <div class="steps"><span>S등급 850P</span><span>A등급 950P</span><span>B등급 1,050P</span><span>C등급 1,150P</span></div>
+
+      <h3>경매 규칙</h3>
+      <ul>
+        <li>시작가와 입찰 단위는 10P입니다. 선수마다 30초 동안 입찰을 받고, 입찰이 들어올 때마다 5초 카운트다운으로 초기화됩니다.</li>
+        <li>남은 자리를 채울 수 없는 입찰은 막습니다. (최대 입찰 금액 = 보유 포인트 − 남은 자리 수 × 10P)</li>
+        <li>포지션 순서는 미리 정하고, 포지션 안의 선수 순서는 무작위로 섞습니다.</li>
+        <li>1차 유찰은 마지막 순서로 보내고, 2회 유찰되면 그 포지션이 빈 팀에 최소가로 배정합니다.</li>
+      </ul>
+
+      <h3>화면</h3>
+      <p>가상의 팀과 선수 이름을 넣은 진행자용 화면입니다.</p>
+      <div class="shots">
+        <figure><img src="assets/auction-setup.jpg" alt="팀 등급과 포지션 순서를 정하는 설정 화면" loading="lazy" width="1440" height="810"><figcaption>설정: 팀장 등급, 예산, 포지션 순서</figcaption></figure>
+        <figure><img src="assets/auction-live.jpg" alt="타이머와 팀별 입찰 카드가 있는 경매 화면" loading="lazy" width="1440" height="810"><figcaption>경매: 타이머, 최고가, 팀별 입찰</figcaption></figure>
+      </div>
+
+      <h3>제가 맡은 일</h3>
+      <ul>
+        <li>경매 규정 전체를 설계하고 문서와 PPT로 정리</li>
+        <li>AI에게 기능을 요구사항 단위로 나누어 지시하고 결과물 검증</li>
+        <li>여러 기기가 같은 방에 접속하는 온라인 버전에서, 타이머 판정은 관리자 화면 하나가 맡도록 설계</li>
+        <li>Node.js로 경매 전 과정을 시뮬레이션해 예산이 음수가 되지 않는지, 낙찰가가 10P 단위인지 확인</li>
+      </ul>
+
+      <h3>구현하면서 해결한 문제</h3>
+      <ul>
+        <li><strong>마지막 선수 처리 오류</strong> · 마지막 선수가 자동 낙찰되면 결과 화면이 경매 화면으로 덮였습니다. 현재 단계(phase)를 확인하는 한 곳에서만 화면을 갱신하도록 고쳤습니다.</li>
+        <li><strong>동시 입찰</strong> · 입찰 직전에 최신 상태를 다시 읽고, 마감 시간과 최대 입찰 금액을 확인한 뒤 저장합니다.</li>
+        <li><strong>여러 기기 동기화</strong> · 낙찰·유찰 판정은 관리자 화면만 하고, 참가자 화면은 마감 시각을 읽어 카운트다운을 그립니다.</li>
+      </ul>
+
+      <h3>아쉬운 점과 개선 계획</h3>
+      <ul>
+        <li>완전한 잠금이 아니라서 같은 순간의 입찰은 나중에 저장된 쪽만 남고, 마감 직전 입찰은 관리자 화면에 늦게 전달되면 누락될 수 있습니다. Supabase(PostgreSQL)의 행 잠금으로 옮기고 싶습니다.</li>
+        <li>온라인 버전은 Claude 아티팩트 안에서만 동작합니다. 자체 서버로 옮기고 1초 간격 폴링을 실시간 구독으로 바꾸기</li>
+        <li>실제 대회에서 팀장들과 써 보고 피드백 반영하기</li>
+      </ul>
+      <p style="margin-top:22px"><a class="btn fill" href="auction/" target="_blank" rel="noopener">진행자용 도구 실행해 보기 ↗</a></p>
     </div>
   </div>
 </section>
