@@ -78,9 +78,10 @@ nav a:hover{color:var(--point)}
   <div class="inner">
     <h2>Skills</h2>
     <dl class="skills">
-      <div><dt>Frontend</dt><dd>HTML, CSS, JavaScript, React</dd></div>
-      <div><dt>Backend</dt><dd>Java, Spring Boot</dd></div>
-      <div><dt>Database</dt><dd>MySQL</dd></div>
+      <div><dt>Frontend</dt><dd>HTML, CSS, JavaScript, TypeScript, React</dd></div>
+      <div><dt>Backend</dt><dd>Java, Spring Boot, Supabase</dd></div>
+      <div><dt>Database</dt><dd>MySQL, PostgreSQL</dd></div>
+      <div><dt>Tools</dt><dd>Git, Vite, Vercel, Playwright</dd></div>
     </dl>
   </div>
 </section>
@@ -94,7 +95,15 @@ nav a:hover{color:var(--point)}
 .card-body p{color:var(--sub);font-size:15px;margin:6px 0 12px}
 .card-body small{color:var(--point);font-weight:700}
 @media (max-width:600px){.cards{grid-template-columns:1fr}}
-.detail{margin-top:56px}
+.detail{margin-top:56px;scroll-margin-top:110px}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card h3 a:hover{text-decoration:underline}
+.kdc-case{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:36px;align-items:start}
+.kdc-case img{width:100%;display:block;border:1px solid var(--line);border-radius:14px}
+.kdc-case figcaption{text-align:center;color:var(--sub);margin-top:8px;font-size:13px}
+.kdc-case .btn{margin-top:22px}
+.kdc-case li+li{margin-top:10px}
+@media(max-width:680px){.kdc-case{grid-template-columns:1fr;gap:16px}.kdc-case figure{max-width:270px;margin:auto}section{scroll-margin-top:105px}}
 .detail h3{font-size:18px;margin:28px 0 10px}
 .detail p,.detail li{color:var(--sub);font-size:15px}
 .detail ul{padding-left:20px}
@@ -120,24 +129,11 @@ nav a:hover{color:var(--point)}
         </div>
       </article>
       <article class="card">
-        <div class="thumb">준비 중</div>
+        <a class="thumb" href="#kdc"><img src="assets/kdc-desktop.jpg" alt="KDC COURT 일정 상세와 참여자 명단" width="1860" height="1245"></a>
         <div class="card-body">
-          <h3>다음 프로젝트</h3>
-          <p>정리되는 대로 올리겠습니다.</p>
-        </div>
-      </article>
-      <article class="card">
-        <div class="thumb">준비 중</div>
-        <div class="card-body">
-          <h3>다음 프로젝트</h3>
-          <p>정리되는 대로 올리겠습니다.</p>
-        </div>
-      </article>
-      <article class="card">
-        <div class="thumb">준비 중</div>
-        <div class="card-body">
-          <h3>다음 프로젝트</h3>
-          <p>정리되는 대로 올리겠습니다.</p>
+          <h3><a href="#kdc">KDC COURT · 농구 동호회 모집과 정산</a></h3>
+          <p>취소자가 생기면 대기 순서대로 자리를 채우고, 대관료와 차량별 주차비를 나누어 각자 보낼 금액을 계산하는 웹앱입니다.</p>
+          <small>React · TypeScript · Supabase · PostgreSQL · Vercel</small>
         </div>
       </article>
     </div>
@@ -189,6 +185,25 @@ nav a:hover{color:var(--point)}
         <li>회차 수량이 가득 차면 마감 전에 조기 확정하기</li>
         <li>결제 승인 시 마감 시각을 다시 확인하고, 자동 테스트로 안정화하기</li>
       </ul>
+    </div>
+    <div class="detail" id="kdc">
+      <h2>KDC COURT 자세히 보기</h2>
+      <div class="kdc-case">
+        <div>
+          <p>농구 동호회에서는 참가자가 한 명만 바뀌어도 대관료를 다시 나눠야 합니다. 카풀을 하면 같은 차에 탄 사람끼리 주차비도 나눕니다. 두 비용의 분담 기준을 분리해 신청 명단이 바뀔 때마다 개인별 금액을 다시 계산하도록 만들었습니다.</p>
+          <h3>한 사람의 참가비가 정해지는 과정</h3>
+          <p>18만 원짜리 체육관을 12명이 이용하면 기본 참가비는 15,000원입니다. 주차비 6,600원을 운전자와 동승자 한 명이 나누면 두 사람은 각각 18,300원을 내고, 나머지 열 명은 15,000원씩 냅니다.</p>
+          <h3>구현하면서 해결한 문제</h3>
+          <ul>
+            <li><strong>동시 신청</strong> · PostgreSQL에서 신청을 처리할 때 일정 행을 잠그고 신청 순서로 참가자와 대기자를 구분했습니다. 취소 후에는 다음 대기자가 자동으로 올라갑니다.</li>
+            <li><strong>입금 확인</strong> · 참가자가 송금 사실을 신고하는 단계와 관리자가 실제 입금을 확인하는 단계를 분리했습니다. 잘못 누른 신고는 확인 전에 본인이 취소할 수 있습니다.</li>
+            <li><strong>배포 중 기능 누락</strong> · 이전 소스로 배포해 차량 정산 메뉴가 사라진 뒤, 운영 버전과 Git 이력을 비교하고 Playwright로 주요 화면을 검사하는 절차를 추가했습니다.</li>
+          </ul>
+          <a class="btn fill" href="https://kdc-court.vercel.app/" target="_blank" rel="noopener noreferrer">KDC COURT 열기 ↗</a>
+          <p>동호회에서 사용하는 서비스입니다. 화면 예시는 가상 회원으로 구성했습니다.</p>
+        </div>
+        <figure><img loading="lazy" src="assets/kdc-mobile.jpg" alt="참여 인원과 예상 참가비를 확인하는 모바일 화면"><figcaption>모바일 일정 상세 · 데모 데이터</figcaption></figure>
+      </div>
     </div>
   </div>
 </section>
