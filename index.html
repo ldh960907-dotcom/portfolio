@@ -114,7 +114,7 @@ nav a:hover{color:var(--point)}
 .detail th{width:96px;color:var(--text)}
 .detail td{color:var(--sub)}
 .shots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:12px}
-.shots figure img{width:100%;display:block;border:1px solid var(--line);border-radius:4px}
+.shots figure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;border:1px solid var(--line);border-radius:4px}
 .shots figcaption{color:var(--sub);font-size:13px;margin-top:6px}
 @media(max-width:600px){.shots{grid-template-columns:1fr}}
 .detail .me td,.detail .me th{color:var(--text);font-weight:700}
