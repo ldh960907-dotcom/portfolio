@@ -102,6 +102,7 @@ nav a:hover{color:var(--point)}
 .thumb.contain img{object-fit:contain;object-position:center}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
 .card h3 a:hover{text-decoration:underline}
+.thumb.saenal{background:#edf4ee;color:#214839;flex-direction:column;gap:10px;font-size:24px}.thumb.saenal img{width:24%;height:auto;border-radius:23%}
 .kdc-case{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:36px;align-items:start}
 .kdc-case img{width:100%;display:block;border:1px solid var(--line);border-radius:14px}
 .kdc-case figcaption{text-align:center;color:var(--sub);margin-top:8px;font-size:13px}
@@ -142,6 +143,14 @@ nav a:hover{color:var(--point)}
           <h3><a href="#kdc">KDC COURT · 농구 동호회 모집과 정산</a></h3>
           <p>취소자가 생기면 대기 순서대로 자리를 채우고, 대관료와 차량별 주차비를 나누어 각자 보낼 금액을 계산하는 웹앱입니다.</p>
           <small>React · TypeScript · Supabase · PostgreSQL · Vercel</small>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb saenal" href="#saenal"><img src="assets/saenal.png" alt="">새날</a>
+        <div class="card-body">
+          <h3><a href="#saenal">새날 · 습관 회복을 돕는 모바일 앱</a></h3>
+          <p>매일 충동이 강했던 시간대를 기록하고, 주의가 필요한 시간에 호흡을 가다듬을 수 있습니다. 친구에게는 내가 선택한 실천 현황만 보여 줍니다.</p>
+          <small>React Native · Expo · TypeScript · Supabase / 개인 프로젝트 · AI 활용</small>
         </div>
       </article>
     </div>
@@ -221,6 +230,19 @@ nav a:hover{color:var(--point)}
         </div>
         <figure><img loading="lazy" src="assets/kdc-mobile.jpg" alt="참여 인원과 예상 참가비를 확인하는 모바일 화면"><figcaption>모바일 일정 상세 · 데모 데이터</figcaption></figure>
       </div>
+    </div>
+    <div class="detail" id="saenal">
+      <h2>새날 자세히 보기</h2>
+      <p>친구의 응원을 받고 싶어도 매일 어떤 충동을 겪었는지까지 공개하기는 어렵습니다. 이 점을 고려해 개인 기록과 친구에게 보여 줄 정보를 분리했습니다. AI 코딩 도구를 활용해 혼자 개발한 프로젝트입니다.</p>
+      <h3>기록을 행동으로 연결하기</h3>
+      <p>체크인할 때 충동의 강도와 시간대를 입력합니다. 시간대가 있는 기록이 3건 이상 쌓이면 하루를 다섯 구간으로 나눠 강도를 합산합니다. 예를 들어 전체 강도 합계가 20이고 밤이 9라면, 밤의 비중은 45%입니다. 이때 밤에 앱을 열면 주의 수준을 ‘높음’으로 표시합니다.</p>
+      <p>강도 합계가 0이거나 기록이 부족하면 판단을 보류합니다. 도움이 필요할 때는 SOS 화면에서 4초간 들이쉬고 6초간 내쉬는 호흡 안내를 따라갈 수 있습니다.</p>
+      <h3>개인 기록과 공유 데이터 분리</h3>
+      <table>
+        <tr><th>모바일</th><td>React Native와 TypeScript로 체크인 화면을 만들고, 상세 기록은 기기의 AsyncStorage에 저장했습니다.</td></tr>
+        <tr><th>동기화</th><td>로그인하면 앱에서 주간 체크인 여부와 최장 실천 일수 등을 계산해 Supabase에 요약 정보만 전송합니다.</td></tr>
+        <tr><th>접근 제어</th><td>PostgreSQL에 행 수준 보안(RLS)을 적용했습니다. 친구 목록을 조회하는 SQL 함수는 친구 관계를 확인하고, 사용자가 공개하지 않은 항목은 NULL로 반환합니다.</td></tr>
+      </table>
     </div>
   </div>
 </section>
