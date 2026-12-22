@@ -11,6 +11,7 @@
 
 - **오빵도** — 지방 빵집의 빵을 KTX로 배송하고 서울역에서 QR로 수령하는 4인 팀 프로젝트입니다. React, Spring Boot, MySQL을 사용했습니다.
 - **[KDC COURT](https://kdc-court.vercel.app/)** — 농구 동호회의 참가 신청, 대기자 승급, 차량별 주차비 분담, 입금 신고와 확인을 관리합니다. React, TypeScript, Supabase, PostgreSQL을 사용하고 Vercel에 배포했습니다.
+- **쉼표** (개발 중) — 줄이고 싶은 앱의 사용시간을 측정하고 목표를 지킨 날을 쌓아 가는 안드로이드 앱입니다. React Native, Expo, TypeScript, Kotlin, Supabase를 사용합니다.
 
 KDC COURT 화면 예시는 가상 회원으로 촬영했습니다. 이 저장소에는 포트폴리오 사이트와 이미지가 포함됩니다.
 

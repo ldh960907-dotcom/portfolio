@@ -103,6 +103,7 @@ nav a:hover{color:var(--point)}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
 .card h3 a:hover{text-decoration:underline}
 .thumb.saenal{background:#edf4ee;color:#214839;flex-direction:column;gap:10px;font-size:24px}.thumb.saenal img{width:24%;height:auto;border-radius:23%}
+.thumb.swimpyo{background:#e9eef5;color:#24344d;flex-direction:column;gap:14px;font-size:24px}.thumb.swimpyo svg{width:auto;height:38%}
 .kdc-case{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:36px;align-items:start}
 .kdc-case img{width:100%;display:block;border:1px solid var(--line);border-radius:14px}
 .kdc-case figcaption{text-align:center;color:var(--sub);margin-top:8px;font-size:13px}
@@ -151,6 +152,14 @@ nav a:hover{color:var(--point)}
           <h3><a href="#saenal">새날 · 습관 회복을 돕는 모바일 앱</a></h3>
           <p>매일 충동이 강했던 시간대를 기록하고, 주의가 필요한 시간에 호흡을 가다듬을 수 있습니다. 친구에게는 내가 선택한 실천 현황만 보여 줍니다.</p>
           <small>React Native · Expo · TypeScript · Supabase / 개인 프로젝트 · AI 활용</small>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb swimpyo" href="#swimpyo"><svg viewBox="0 0 48 64" fill="currentColor" aria-hidden="true"><circle cx="24" cy="22" r="18"/><path d="M42 22c0 20-10 34-28 40l-3-6c10-5 16-12 17-20z"/></svg>쉼표</a>
+        <div class="card-body">
+          <h3><a href="#swimpyo">쉼표 · 스마트폰 사용을 줄이는 안드로이드 앱</a></h3>
+          <p>줄이고 싶은 앱과 하루 목표 시간을 정하고, 목표를 지킨 날을 쌓아 가는 기독교인용 디지털 디톡스 앱입니다. 사용시간과 앱 이름은 서버로 보내지 않습니다.</p>
+          <small>React Native · Expo · TypeScript · Kotlin · Supabase / 개인 프로젝트 · AI 활용 · 개발 중</small>
         </div>
       </article>
       <article class="card">
@@ -251,6 +260,51 @@ nav a:hover{color:var(--point)}
         <tr><th>동기화</th><td>로그인하면 앱에서 주간 체크인 여부와 최장 실천 일수 등을 계산해 Supabase에 요약 정보만 전송합니다.</td></tr>
         <tr><th>접근 제어</th><td>PostgreSQL에 행 수준 보안(RLS)을 적용했습니다. 친구 목록을 조회하는 SQL 함수는 친구 관계를 확인하고, 사용자가 공개하지 않은 항목은 NULL로 반환합니다.</td></tr>
       </table>
+    </div>
+    <div class="detail" id="swimpyo">
+      <h2>쉼표 자세히 보기</h2>
+      <p>스마트폰을 덜 쓰겠다고 마음먹어도, 얼마나 썼는지 매일 확인하고 이어 가기는 어렵습니다. 쉼표는 고른 앱의 사용시간을 측정해 목표를 지킨 날을 보여 주고, 폰에 손이 갈 때 호흡과 성경 말씀으로 잠시 멈추도록 돕습니다. 새날의 구조를 바탕으로 AI 코딩 도구를 활용해 혼자 만들고 있으며, 아직 출시 전입니다.</p>
+
+      <h3>프로젝트 정보</h3>
+      <table>
+        <tr><th>상태</th><td>개발 중 (안드로이드 전용, Google Play 출시 목표)</td></tr>
+        <tr><th>인원</th><td>1명 (개인 프로젝트, AI 활용)</td></tr>
+        <tr><th>기술</th><td>React Native, Expo, TypeScript, Kotlin, AsyncStorage, Supabase(PostgreSQL)</td></tr>
+        <tr><th>범위</th><td>오늘·말씀·멈춤·친구·기록 5개 탭, 홈 화면 위젯</td></tr>
+      </table>
+
+      <h3>사용 흐름</h3>
+      <div class="steps"><span>줄일 앱 선택</span><span>하루 목표 설정</span><span>사용시간 측정</span><span>목표 달성 판정</span><span>연속일 기록</span></div>
+
+      <h3>주요 기능</h3>
+      <ul>
+        <li><strong>오늘·기록</strong> · 오늘 사용시간과 목표, 이번 주 달성 표시, 연속일, 최근 7일 그래프</li>
+        <li><strong>멈춤</strong> · 4초 들이쉬고 6초 내쉬는 호흡 안내, 말씀, 지금 할 일 3가지</li>
+        <li><strong>친구</strong> · 7일 동안 한 번만 쓸 수 있는 초대 코드, 응원과 기도, 공유 항목 설정</li>
+        <li><strong>홈 화면 위젯</strong> · 오늘의 말씀과 연속일</li>
+      </ul>
+
+      <h3>기기에 남기는 정보와 서버로 보내는 정보</h3>
+      <table>
+        <tr><th>기기에만</th><td>사용시간, 앱 이름, 체크인 메모, 첫 설문 답변</td></tr>
+        <tr><th>서버로</th><td>친구 기능에 필요한 현재·최장 연속일, 이번 주 목표 달성 표시, 오늘 체크인 여부</td></tr>
+        <tr><th>접근 제어</th><td>PostgreSQL에 행 수준 보안(RLS)을 적용하고, SQL 함수로 친구 데이터를 처리합니다.</td></tr>
+      </table>
+
+      <h3>구현하면서 신경 쓴 점</h3>
+      <ul>
+        <li><strong>사용시간 측정</strong> · Kotlin으로 Expo 네이티브 모듈을 만들었습니다. 안드로이드 UsageStatsManager에서 앱 화면이 켜지고 꺼진 이벤트를 읽어 앱별 사용시간을 계산합니다.</li>
+        <li><strong>목표 변경</strong> · 날짜마다 그날의 목표를 함께 저장해, 나중에 목표를 바꿔도 지난 날의 달성 결과가 달라지지 않습니다.</li>
+        <li><strong>스토어 정책</strong> · 접근성 서비스로 앱을 강제로 막는 방식은 Google Play 심사 조건이 까다로워 쓰지 않았습니다. 대신 사용시간을 보여 주고 스스로 멈추도록 돕는 방식을 택했습니다.</li>
+        <li><strong>Windows 빌드</strong> · 긴 파일 경로 대책과 빌드 설정을 Expo 설정 플러그인으로 만들어, 안드로이드 폴더를 새로 생성해도 자동으로 적용되게 했습니다.</li>
+      </ul>
+
+      <h3>남은 과제와 계획</h3>
+      <ul>
+        <li>측정한 사용시간을 폰의 디지털 웰빙 수치와 비교해 정확도 검증하기</li>
+        <li>안드로이드가 자세한 사용 기록을 며칠만 보관해, 앱을 오래 열지 않으면 기록이 빠질 수 있는 한계 안내하기</li>
+        <li>요일별 목표(디지털 안식일), 폰 없는 시간대, 목표 시간 알림 추가하기</li>
+      </ul>
     </div>
     <div class="detail" id="auction">
       <h2>농구 포인트 경매 드래프트 자세히 보기</h2>
