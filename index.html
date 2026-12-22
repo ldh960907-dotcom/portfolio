@@ -96,6 +96,8 @@ nav a:hover{color:var(--point)}
 .card-body small{color:var(--point);font-weight:700}
 @media (max-width:600px){.cards{grid-template-columns:1fr}}
 .detail{margin-top:56px;scroll-margin-top:110px}
+.thumb.contain{background:#f4f1e8}
+.thumb.contain img{object-fit:contain;object-position:center}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
 .card h3 a:hover{text-decoration:underline}
 .kdc-case{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:36px;align-items:start}
@@ -125,7 +127,7 @@ nav a:hover{color:var(--point)}
     <h2>Portfolio</h2>
     <div class="cards">
       <article class="card">
-        <a class="thumb" href="#obbangdo"><img src="assets/obbangdo-main.jpg" alt="오빵도 메인 화면" width="1280" height="659"></a>
+        <a class="thumb contain" href="#obbangdo"><img src="assets/obbangdo-main.jpg" alt="오빵도 메인 화면" width="1280" height="659"></a>
         <div class="card-body">
           <h3><a href="#obbangdo">오빵도 - 지방 빵집 당일배송 주문 사이트</a></h3>
           <p>지방 빵집의 빵을 하루 3회차(11시·14시·17시)로 주문해 KTX로 받고, 서울역에서 QR로 픽업하는 웹사이트입니다. 4명이 팀으로 만들었고, 저는 팀장으로 상품·빵집 관리와 회차 달성률에 따른 자동 확정을 맡았습니다.</p>
