@@ -134,6 +134,16 @@ nav a:hover{color:var(--point)}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px;color:var(--sub)}
 .steps span{border:1px solid var(--line);padding:4px 10px;border-radius:4px;background:var(--bg)}
 @media (max-width:600px){.detail th{width:72px}}
+
+dialog.modal{margin:auto;width:min(920px,calc(100% - 32px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);overflow:auto;overscroll-behavior:contain}
+dialog.modal::backdrop{background:rgba(20,20,18,.6)}
+dialog.modal .detail{margin:0;padding:8px 36px 36px}
+dialog.modal .detail>h2{padding-right:48px}
+.modal-close{position:sticky;top:0;float:right;z-index:2;margin:12px 12px 0 0;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--text);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.modal-close:hover{border-color:var(--text)}
+.card{cursor:pointer}
+body:has(dialog.modal[open]){overflow:hidden}
+@media (max-width:600px){dialog.modal .detail{padding:4px 18px 28px}}
 </style>
 <section id="portfolio" class="alt">
   <div class="inner">
@@ -501,6 +511,57 @@ document.getElementById("copyBtn").addEventListener("click", function () {
   try { navigator.clipboard.writeText(MY_EMAIL).then(done, function () { btn.textContent = "직접 복사해 주세요"; }); }
   catch (e) { btn.textContent = "직접 복사해 주세요"; }
 });
+</script>
+<script>
+// 프로젝트 자세히 보기를 팝업(dialog)으로 띄웁니다.
+(function () {
+  var dialogs = {};
+  document.querySelectorAll(".detail[id]").forEach(function (detail) {
+    var dlg = document.createElement("dialog");
+    dlg.className = "modal";
+    dlg.setAttribute("aria-label", detail.querySelector("h2") ? detail.querySelector("h2").textContent : "프로젝트 상세");
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "modal-close";
+    close.setAttribute("aria-label", "닫기");
+    close.textContent = "×";
+    close.addEventListener("click", function () { dlg.close(); });
+    dlg.appendChild(close);
+    dlg.appendChild(detail);
+    document.body.appendChild(dlg);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () {
+      if (location.hash === "#" + detail.id) history.replaceState(null, "", location.pathname + location.search);
+    });
+    dialogs[detail.id] = dlg;
+  });
+
+  function open(id) {
+    var dlg = dialogs[id];
+    if (!dlg) return false;
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    history.replaceState(null, "", "#" + id);
+    return true;
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href^='#']");
+    if (a && dialogs[a.getAttribute("href").slice(1)]) {
+      e.preventDefault();
+      open(a.getAttribute("href").slice(1));
+      return;
+    }
+    var card = e.target.closest(".card");
+    if (card && !e.target.closest("a")) {
+      var link = card.querySelector("a[href^='#']");
+      if (link) open(link.getAttribute("href").slice(1));
+    }
+  });
+
+  window.addEventListener("hashchange", function () { open(location.hash.slice(1)); });
+  if (location.hash.length > 1) open(location.hash.slice(1));
+})();
 </script>
 </body>
 </html>
